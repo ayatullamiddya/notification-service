@@ -40,4 +40,19 @@ public class NotificationConsumer {
 
     }
 
+    @KafkaListener(topics = "transaction-topic.DLT",groupId = "notification-dlt-group")
+    public void deadLetterTopic(TransactionEvent transactionEvent) throws JsonProcessingException {
+        log.debug("notificaion moved to dlt msg: "+transactionEvent);
+        // TransactionEvent transaction = objectMapper.readValue(message);
+        Notification notification = new Notification();
+        Long recieverUserId = transactionEvent.getReceiverId();
+        Long senderUserId = transactionEvent.getSenderId();
+        String notify = "$ "+transactionEvent.getAmount()+" received from "+transactionEvent.getSenderId();
+        notification.setUserId(String.valueOf(recieverUserId));
+        notification.setMessage(notify);
+        notification.setSentAt(LocalDateTime.now());
+        notificationService.saveNotification(notification);
+        log.info("sent notification");
+    }
+
 }

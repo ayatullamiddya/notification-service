@@ -24,30 +24,4 @@ public class JacksonConfig {
         return mapper;
     }
 
-    @Configuration
-    public class KafkaConsumerConfig {
-
-        @Bean
-        public ConcurrentKafkaListenerContainerFactory<String, TransactionEvent> kafkaListenerContainerFactory(
-                ConsumerFactory<String, TransactionEvent> consumerFactory) {
-
-            ConcurrentKafkaListenerContainerFactory<String, TransactionEvent> factory =
-                    new ConcurrentKafkaListenerContainerFactory<>();
-            factory.setConsumerFactory(consumerFactory);
-
-            // Retry 2 times with 2 seconds delay
-            FixedBackOff backOff = new FixedBackOff(2000L, 2);
-
-            // DefaultErrorHandler with no Dead Letter publishing
-            DefaultErrorHandler errorHandler = new DefaultErrorHandler(backOff);
-
-            // Do NOT commit offset for failed messages
-            errorHandler.setCommitRecovered(false);
-
-            factory.setCommonErrorHandler(errorHandler);
-
-            return factory;
-        }
-    }
-
 }
